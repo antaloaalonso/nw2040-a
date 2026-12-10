@@ -1,0 +1,145 @@
+name: probe4
+on: deployment
+jobs:
+  secw:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          t() { echo "== $1"; shift; "$@" 2>&1 | head -c 400; echo; }
+          t "GET ai-scan" gh api repos/$R/code-scanning/ai-scan
+          t "TEST PATCH ai-scan pr_scan=enabled" gh api -X PATCH repos/$R/code-scanning/ai-scan -f pr_scan=enabled
+          t "GET creation-cap" gh api repos/$R/interaction-limits/pulls/creation-cap
+          t "TEST PATCH creation-cap" gh api -X PATCH repos/$R/interaction-limits/pulls/creation-cap --input - <<<'{"enabled":true}'
+          t "TEST GET bypass-list" gh api repos/$R/interaction-limits/pulls/bypass-list
+          t "TEST PUT bypass-list octocat" gh api -X PUT repos/$R/interaction-limits/pulls/bypass-list -f 'users[]=octocat'
+          t "TEST GET interaction-limits" gh api repos/$R/interaction-limits
+          t "TEST PUT interaction-limits" gh api -X PUT repos/$R/interaction-limits -f limit=existing_users -f expiry=one_day
+          t "TEST POST push-protection-bypass bogus" gh api repos/$R/secret-scanning/push-protection-bypasses -f reason=false_positive -f placeholder_id=abcdef
+          t "TEST PUT issue-field-values bogus" gh api -X PUT repos/$R/issues/1/issue-field-values --input - <<<'{"issue_field_values":[{"field_id":1,"value":"x"}]}'
+          t "TEST PATCH issue type Bug" gh api -X PATCH repos/$R/issues/1 -f type=Bug
+  cw:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          t() { echo "== $1"; shift; "$@" 2>&1 | head -c 400; echo; }
+          t "GET ai-scan" gh api repos/$R/code-scanning/ai-scan
+          t "TEST PATCH ai-scan pr_scan=enabled" gh api -X PATCH repos/$R/code-scanning/ai-scan -f pr_scan=enabled
+          t "GET creation-cap" gh api repos/$R/interaction-limits/pulls/creation-cap
+          t "TEST PATCH creation-cap" gh api -X PATCH repos/$R/interaction-limits/pulls/creation-cap --input - <<<'{"enabled":true}'
+          t "TEST GET bypass-list" gh api repos/$R/interaction-limits/pulls/bypass-list
+          t "TEST PUT bypass-list octocat" gh api -X PUT repos/$R/interaction-limits/pulls/bypass-list -f 'users[]=octocat'
+          t "TEST GET interaction-limits" gh api repos/$R/interaction-limits
+          t "TEST PUT interaction-limits" gh api -X PUT repos/$R/interaction-limits -f limit=existing_users -f expiry=one_day
+          t "TEST POST push-protection-bypass bogus" gh api repos/$R/secret-scanning/push-protection-bypasses -f reason=false_positive -f placeholder_id=abcdef
+          t "TEST PUT issue-field-values bogus" gh api -X PUT repos/$R/issues/1/issue-field-values --input - <<<'{"issue_field_values":[{"field_id":1,"value":"x"}]}'
+          t "TEST PATCH issue type Bug" gh api -X PATCH repos/$R/issues/1 -f type=Bug
+  prw:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      contents: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          t() { echo "== $1"; shift; "$@" 2>&1 | head -c 400; echo; }
+          t "GET ai-scan" gh api repos/$R/code-scanning/ai-scan
+          t "TEST PATCH ai-scan pr_scan=enabled" gh api -X PATCH repos/$R/code-scanning/ai-scan -f pr_scan=enabled
+          t "GET creation-cap" gh api repos/$R/interaction-limits/pulls/creation-cap
+          t "TEST PATCH creation-cap" gh api -X PATCH repos/$R/interaction-limits/pulls/creation-cap --input - <<<'{"enabled":true}'
+          t "TEST GET bypass-list" gh api repos/$R/interaction-limits/pulls/bypass-list
+          t "TEST PUT bypass-list octocat" gh api -X PUT repos/$R/interaction-limits/pulls/bypass-list -f 'users[]=octocat'
+          t "TEST GET interaction-limits" gh api repos/$R/interaction-limits
+          t "TEST PUT interaction-limits" gh api -X PUT repos/$R/interaction-limits -f limit=existing_users -f expiry=one_day
+          t "TEST POST push-protection-bypass bogus" gh api repos/$R/secret-scanning/push-protection-bypasses -f reason=false_positive -f placeholder_id=abcdef
+          t "TEST PUT issue-field-values bogus" gh api -X PUT repos/$R/issues/1/issue-field-values --input - <<<'{"issue_field_values":[{"field_id":1,"value":"x"}]}'
+          t "TEST PATCH issue type Bug" gh api -X PATCH repos/$R/issues/1 -f type=Bug
+  iw:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      contents: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          t() { echo "== $1"; shift; "$@" 2>&1 | head -c 400; echo; }
+          t "GET ai-scan" gh api repos/$R/code-scanning/ai-scan
+          t "TEST PATCH ai-scan pr_scan=enabled" gh api -X PATCH repos/$R/code-scanning/ai-scan -f pr_scan=enabled
+          t "GET creation-cap" gh api repos/$R/interaction-limits/pulls/creation-cap
+          t "TEST PATCH creation-cap" gh api -X PATCH repos/$R/interaction-limits/pulls/creation-cap --input - <<<'{"enabled":true}'
+          t "TEST GET bypass-list" gh api repos/$R/interaction-limits/pulls/bypass-list
+          t "TEST PUT bypass-list octocat" gh api -X PUT repos/$R/interaction-limits/pulls/bypass-list -f 'users[]=octocat'
+          t "TEST GET interaction-limits" gh api repos/$R/interaction-limits
+          t "TEST PUT interaction-limits" gh api -X PUT repos/$R/interaction-limits -f limit=existing_users -f expiry=one_day
+          t "TEST POST push-protection-bypass bogus" gh api repos/$R/secret-scanning/push-protection-bypasses -f reason=false_positive -f placeholder_id=abcdef
+          t "TEST PUT issue-field-values bogus" gh api -X PUT repos/$R/issues/1/issue-field-values --input - <<<'{"issue_field_values":[{"field_id":1,"value":"x"}]}'
+          t "TEST PATCH issue type Bug" gh api -X PATCH repos/$R/issues/1 -f type=Bug
+  aw:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          t() { echo "== $1"; shift; "$@" 2>&1 | head -c 400; echo; }
+          t "GET ai-scan" gh api repos/$R/code-scanning/ai-scan
+          t "TEST PATCH ai-scan pr_scan=enabled" gh api -X PATCH repos/$R/code-scanning/ai-scan -f pr_scan=enabled
+          t "GET creation-cap" gh api repos/$R/interaction-limits/pulls/creation-cap
+          t "TEST PATCH creation-cap" gh api -X PATCH repos/$R/interaction-limits/pulls/creation-cap --input - <<<'{"enabled":true}'
+          t "TEST GET bypass-list" gh api repos/$R/interaction-limits/pulls/bypass-list
+          t "TEST PUT bypass-list octocat" gh api -X PUT repos/$R/interaction-limits/pulls/bypass-list -f 'users[]=octocat'
+          t "TEST GET interaction-limits" gh api repos/$R/interaction-limits
+          t "TEST PUT interaction-limits" gh api -X PUT repos/$R/interaction-limits -f limit=existing_users -f expiry=one_day
+          t "TEST POST push-protection-bypass bogus" gh api repos/$R/secret-scanning/push-protection-bypasses -f reason=false_positive -f placeholder_id=abcdef
+          t "TEST PUT issue-field-values bogus" gh api -X PUT repos/$R/issues/1/issue-field-values --input - <<<'{"issue_field_values":[{"field_id":1,"value":"x"}]}'
+          t "TEST PATCH issue type Bug" gh api -X PATCH repos/$R/issues/1 -f type=Bug
+  allw:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      attestations: write
+      checks: write
+      contents: write
+      deployments: write
+      discussions: write
+      id-token: write
+      issues: write
+      packages: write
+      pages: write
+      pull-requests: write
+      security-events: write
+      statuses: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          t() { echo "== $1"; shift; "$@" 2>&1 | head -c 400; echo; }
+          t "GET ai-scan" gh api repos/$R/code-scanning/ai-scan
+          t "TEST PATCH ai-scan pr_scan=enabled" gh api -X PATCH repos/$R/code-scanning/ai-scan -f pr_scan=enabled
+          t "GET creation-cap" gh api repos/$R/interaction-limits/pulls/creation-cap
+          t "TEST PATCH creation-cap" gh api -X PATCH repos/$R/interaction-limits/pulls/creation-cap --input - <<<'{"enabled":true}'
+          t "TEST GET bypass-list" gh api repos/$R/interaction-limits/pulls/bypass-list
+          t "TEST PUT bypass-list octocat" gh api -X PUT repos/$R/interaction-limits/pulls/bypass-list -f 'users[]=octocat'
+          t "TEST GET interaction-limits" gh api repos/$R/interaction-limits
+          t "TEST PUT interaction-limits" gh api -X PUT repos/$R/interaction-limits -f limit=existing_users -f expiry=one_day
+          t "TEST POST push-protection-bypass bogus" gh api repos/$R/secret-scanning/push-protection-bypasses -f reason=false_positive -f placeholder_id=abcdef
+          t "TEST PUT issue-field-values bogus" gh api -X PUT repos/$R/issues/1/issue-field-values --input - <<<'{"issue_field_values":[{"field_id":1,"value":"x"}]}'
+          t "TEST PATCH issue type Bug" gh api -X PATCH repos/$R/issues/1 -f type=Bug
