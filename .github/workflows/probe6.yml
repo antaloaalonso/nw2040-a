@@ -1,0 +1,33 @@
+name: probe6
+on: deployment
+jobs:
+  none:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: none
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          t() { echo "== $1"; shift; "$@" 2>&1 | head -c 500; echo; }
+          t "set A#1 bogus field text" gh api graphql -f query='mutation{setIssueFieldValue(input:{issueId:"I_kwDOWNwjA88AAAABnAV6aw",issueFields:[{fieldId:"IFT_kwDOAAAAAAAAAAE",textValue:"x"}]}){issue{number}}}'
+          t "set A#1 bogus field delete" gh api graphql -f query='mutation{setIssueFieldValue(input:{issueId:"I_kwDOWNwjA88AAAABnAV6aw",issueFields:[{fieldId:"IFT_kwDOAAAAAAAAAAE",delete:true}]}){issue{number}}}'
+          t "set C#1 (other repo) empty" gh api graphql -f query='mutation{setIssueFieldValue(input:{issueId:"I_kwDOWNwjls8AAAABnAV8yg",issueFields:[]}){issue{number title}}}'
+          t "set C#1 (other repo) bogus delete" gh api graphql -f query='mutation{setIssueFieldValue(input:{issueId:"I_kwDOWNwjls8AAAABnAV8yg",issueFields:[{fieldId:"IFT_kwDOAAAAAAAAAAE",delete:true}]}){issue{number}}}'
+          t "set B#1 (private other repo) empty" gh api graphql -f query='mutation{setIssueFieldValue(input:{issueId:"I_kwDOWNwjUs8AAAABnAV7kA",issueFields:[]}){issue{number title}}}'
+          t "set octocat/Hello-World#1 empty (public third-party, no-op)" gh api graphql -f query='mutation{setIssueFieldValue(input:{issueId:"MDU6SXNzdWUxMzM5Ng==",issueFields:[]}){issue{number}}}'
+  iw:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          t() { echo "== $1"; shift; "$@" 2>&1 | head -c 500; echo; }
+          t "set A#1 bogus field text" gh api graphql -f query='mutation{setIssueFieldValue(input:{issueId:"I_kwDOWNwjA88AAAABnAV6aw",issueFields:[{fieldId:"IFT_kwDOAAAAAAAAAAE",textValue:"x"}]}){issue{number}}}'
+          t "set A#1 bogus field delete" gh api graphql -f query='mutation{setIssueFieldValue(input:{issueId:"I_kwDOWNwjA88AAAABnAV6aw",issueFields:[{fieldId:"IFT_kwDOAAAAAAAAAAE",delete:true}]}){issue{number}}}'
+          t "set C#1 (other repo) empty" gh api graphql -f query='mutation{setIssueFieldValue(input:{issueId:"I_kwDOWNwjls8AAAABnAV8yg",issueFields:[]}){issue{number title}}}'
+          t "set C#1 (other repo) bogus delete" gh api graphql -f query='mutation{setIssueFieldValue(input:{issueId:"I_kwDOWNwjls8AAAABnAV8yg",issueFields:[{fieldId:"IFT_kwDOAAAAAAAAAAE",delete:true}]}){issue{number}}}'
+          t "set B#1 (private other repo) empty" gh api graphql -f query='mutation{setIssueFieldValue(input:{issueId:"I_kwDOWNwjUs8AAAABnAV7kA",issueFields:[]}){issue{number title}}}'
+          t "set octocat/Hello-World#1 empty (public third-party, no-op)" gh api graphql -f query='mutation{setIssueFieldValue(input:{issueId:"MDU6SXNzdWUxMzM5Ng==",issueFields:[]}){issue{number}}}'
