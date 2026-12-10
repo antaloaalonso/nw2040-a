@@ -1,0 +1,41 @@
+name: probe3
+on: deployment
+jobs:
+  ir:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: read
+      contents: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          O=${R%%/*}
+          echo "== CONTROL GET private B#1 / B#2"; gh api repos/$O/nw2040-b/issues/1 --jq .title 2>&1 || true; gh api repos/$O/nw2040-b/issues/2 --jq .title 2>&1 || true
+          echo "== READ A#4 sub_issues"; gh api repos/$R/issues/4/sub_issues --jq '.[]|{number,title,body,html_url}' 2>&1 || true
+          echo "== READ A#4 issue summary"; gh api repos/$R/issues/4 --jq '.sub_issues_summary' 2>&1 || true
+          echo "== READ A#2 parent"; gh api repos/$R/issues/2/parent --jq '{number,title,body,html_url}' 2>&1 || true
+          echo "== READ A#2 parent_issue_url"; gh api repos/$R/issues/2 --jq '.parent_issue_url' 2>&1 || true
+          echo "== READ A#2 blocked_by"; gh api repos/$R/issues/2/dependencies/blocked_by --jq '.[]|{number,title,body,html_url}' 2>&1 || true
+          echo "== READ A#1 blocking"; gh api repos/$R/issues/1/dependencies/blocking --jq '.[]|{number,title,body,html_url}' 2>&1 || true
+          echo "== READ A#4 timeline"; gh api repos/$R/issues/4/timeline --jq '.[]|{event}' 2>&1 | sort | uniq -c || true
+          echo "== READ A#2 timeline raw"; gh api repos/$R/issues/2/timeline 2>&1 | grep -o 'PRIVATE[^"]*' | sort -u || true
+          echo "== GraphQL"; gh api graphql -f query='{repository(owner:"'$O'",name:"nw2040-a"){i4:issue(number:4){subIssues(first:9){totalCount nodes{title url body}} subIssuesSummary{total}} i2:issue(number:2){parent{title url body} blockedBy(first:9){totalCount nodes{title url}}} i1:issue(number:1){blocking(first:9){totalCount nodes{title url}}}}}' 2>&1 || true
+  iw:
+    runs-on: ubuntu-latest
+    needs: ir
+    permissions:
+      issues: write
+      contents: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          O=${R%%/*}
+          echo "== TEST reprioritize private B#1 within A#4"; gh api -X PATCH repos/$R/issues/4/sub_issues/priority -F sub_issue_id=6912572304 -F after_id=6912572618 --jq '.number' 2>&1 || true
+          echo "== TEST remove public C#1 from A#4"; gh api -X DELETE repos/$R/issues/4/sub_issue -F sub_issue_id=6912572618 --jq '.sub_issues_summary' 2>&1 || true
+          echo "== TEST remove private B#1 from A#4"; gh api -X DELETE repos/$R/issues/4/sub_issue -F sub_issue_id=6912572304 --jq '.sub_issues_summary' 2>&1 || true
+          echo "== TEST remove A#2 blocked_by private B#1"; gh api -X DELETE repos/$R/issues/2/dependencies/blocked_by/6912572304 --jq '.issue_dependencies_summary' 2>&1 || true
+          echo "== TEST remove A#2 from its private parent B#2 via GraphQL removeSubIssue"; gh api graphql -f query='mutation{removeSubIssue(input:{issueId:"I_kwDOWNwjUs8AAAABnAV8RA",subIssueId:"I_kwDOWNwjA88AAAABnAV66g"}){issue{title}}}' 2>&1 || true
